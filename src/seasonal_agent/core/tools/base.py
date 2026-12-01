@@ -50,7 +50,6 @@ GearCategory = Literal[
     "other",
 ]
 Condition = Literal["new", "like_new", "good", "used"]
-MeetupKind = Literal["ride", "ride_together", "group_lesson", "event"]
 Uzs = Annotated[int, Field(ge=1000, description="whole so'm, e.g. 500000")]
 Limit = Annotated[int, Field(ge=1, le=20)]
 
@@ -93,3 +92,17 @@ def guard(fn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[str]]:
 
     run.__annotations__ = {**fn.__annotations__, "return": str}
     return run
+
+
+def act(fn: Callable[..., Awaitable[Any]]) -> Callable[..., Awaitable[str]]:
+    """``guard`` for writes. No model reads their answer: the website puts the
+    result, or the error code, into the person's language."""
+
+    @functools.wraps(fn)
+    async def run(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return await fn(*args, **kwargs)
+        except BackendError as exc:
+            return f"Error: {exc.code}"
+
+    return guard(run)

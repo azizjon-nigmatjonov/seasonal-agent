@@ -7,12 +7,12 @@ from .base import Level, PlaceKind, backend, guard, mcp
 @guard
 async def mountain_today(resort: str = "amirsoy") -> dict:
     """What matters before leaving home: live alerts (closures, weather, road) with how many
-    people confirmed them, shared rides and meetups, fresh news, and the resort's phone and hours.
+    people confirmed them, trips to join, fresh news, and the resort's phone and hours.
     Start here for "is Amirsoy open?" or "should I go today?". An unconfirmed alert is one
     person's report. No alert does NOT mean the resort is open: give the resort's phone."""
     q = """query($resort: String!) { mountainToday(resort: $resort) {
       alerts { title text severity status confirmations needed createdAt expiresAt }
-      meetups { id kind title startsAt seatsLeft shareUzs }
+      trips { id startsAt meetingPoint size people cars freeSeats }
       news { id title summary publishedAt }
       resort } }"""
     return (await backend().graphql(q, resort=resort))["mountainToday"]

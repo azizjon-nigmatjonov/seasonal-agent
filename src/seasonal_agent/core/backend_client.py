@@ -36,9 +36,12 @@ WHO: ContextVar[Who] = ContextVar("WHO", default=Who())  # noqa: B039 - frozen
 
 
 class BackendError(RuntimeError):
-    def __init__(self, message: str, status: int = 0) -> None:
+    """In words for the model, and as the code the website translates."""
+
+    def __init__(self, message: str, status: int = 0, code: str = "generic") -> None:
         super().__init__(message)
         self.status = status
+        self.code = code
 
 
 # The backend's error codes, in words the model can pass on.
@@ -72,20 +75,24 @@ class BackendClient:
         try:
             r = await self._http.request(method, path, headers=self._headers(), **kw)
         except httpx.RequestError as exc:
-            raise BackendError("Seasonal's backend is not reachable") from exc
+            raise BackendError(
+                "Seasonal's backend is not reachable", code="service_unavailable"
+            ) from exc
         if r.status_code >= 400:
-            raise BackendError(self._explain(r), r.status_code)
+            words, code = self._explain(r)
+            raise BackendError(words, r.status_code, code)
         return r.json() if r.content else None
 
     @staticmethod
-    def _explain(r: httpx.Response) -> str:
+    def _explain(r: httpx.Response) -> tuple[str, str]:
         try:
             detail = r.json()["detail"]
         except (ValueError, KeyError, TypeError):
-            return f"the backend answered {r.status_code}"
+            return f"the backend answered {r.status_code}", "generic"
         if isinstance(detail, list):  # validation errors
-            return "; ".join(f"{'.'.join(map(str, d['loc'][1:]))}: {d['msg']}" for d in detail)
-        return _WORDS.get(detail, str(detail))
+            words = "; ".join(f"{'.'.join(map(str, d['loc'][1:]))}: {d['msg']}" for d in detail)
+            return words, f"invalid_{detail[0]['loc'][-1]}"
+        return _WORDS.get(detail, str(detail)), str(detail)
 
     async def graphql(self, query: str, **variables: Any) -> dict[str, Any]:
         body = {"query": query, "variables": variables}

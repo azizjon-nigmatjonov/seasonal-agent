@@ -327,6 +327,21 @@ async def test_tools_return_errors_instead_of_raising():
     assert not any("vote" in t or "complain" in t or "confirm" in t for t in tools)
 
 
+async def test_writes_answer_with_codes_for_the_website():
+    fn = mcp._tool_manager.get_tool("create_trip").fn
+    answers = {
+        409: ({"detail": "starts_in_the_past"}, "Error: starts_in_the_past"),
+        422: ({"detail": [{"loc": ["body", "size"], "msg": "too big"}]}, "Error: invalid_size"),
+        201: ({"id": 7, "size": 4}, '{"id":7}'),
+    }
+    for status, (body, expected) in answers.items():
+        base.use_client(backend(lambda _, s=status, b=body: httpx.Response(s, json=b)))
+        try:
+            assert await fn(starts_at="2026-12-05T08:00:00+05:00", meeting_point="x") == expected
+        finally:
+            base.use_client(None)
+
+
 async def test_compact():
     assert base.compact({"a": None, "b": "", "c": [{"d": 0, "e": None}]}) == {"c": [{"d": 0}]}
 

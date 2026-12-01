@@ -1,8 +1,8 @@
-"""Gear between people, instructors, rides and meetups."""
+"""Gear between people, instructors and trips."""
 
 from typing import Literal
 
-from .base import Discipline, GearCategory, Language, Limit, MeetupKind, Mode, backend, guard, mcp
+from .base import Discipline, GearCategory, Language, Limit, Mode, backend, guard, mcp
 
 
 @mcp.tool()
@@ -51,9 +51,10 @@ async def find_instructors(
 
 @mcp.tool()
 @guard
-async def find_meetups(kind: MeetupKind | None = None, resort: str | None = None) -> list:
-    """Shared cars to the mountain (`ride`), people to ride with, group lessons, events. Joining
-    is on the News page: link to /."""
-    q = """query($k: String, $r: String) { meetups(kind: $k, resort: $r) {
-      id host kind title text resort startsAt meetingPoint seats seatsLeft shareUzs } }"""
-    return (await backend().graphql(q, k=kind, r=resort))["meetups"]
+async def find_trips(resort: str | None = None) -> list:
+    """Groups going to the mountain together: when, from where, how many people of how many, how
+    many cars and free seats. A person asks to join on the trip's page and its owner decides: link
+    to /trips/<id>. Who is in a group is not shown to you."""
+    q = """query($r: String) { trips(resort: $r) {
+      id resort startsAt meetingPoint size people cars freeSeats note } }"""
+    return (await backend().graphql(q, r=resort))["trips"]

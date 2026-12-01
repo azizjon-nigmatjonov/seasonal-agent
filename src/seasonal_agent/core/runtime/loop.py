@@ -124,7 +124,7 @@ async def run_chat(
 async def run_action(bridge: Bridge, action: dict[str, Any], who: Who) -> tuple[bool, str]:
     """A write the person confirmed. No model is involved."""
     if action.get("tool") not in WRITE_TOOLS:
-        return False, "Error: not an action"
+        return False, "not_found"
     reset = WHO.set(who)
     try:
         text = await bridge.call_tool(action["tool"], action.get("args") or {})

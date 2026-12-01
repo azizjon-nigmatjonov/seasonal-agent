@@ -22,7 +22,7 @@ _CHAT = [
     (r"instructor|teach|lesson|murabbiy|instruktor|инструктор|урок", "find_instructors", {}),
     (r"price|cost|narx|qancha|necha|цен|сколько", "prices", {}),
     (r"rent|buy|shop|ijara|sotib|прокат|аренд|купить", "places", {}),
-    (r"ride|car|mashina|yo.?lovchi|попут|машин", "find_meetups", {}),
+    (r"ride|car|mashina|yo.?lovchi|попут|машин", "find_trips", {}),
     (r"gear|wear|take|kiyim|jihoz|что взять|одеть|экипир", "gear_checklist", {}),
 ]
 
@@ -109,4 +109,4 @@ class MockClaude:
                     model="mock",
                     usage=NS(input_tokens=0, output_tokens=0),
                 )
-        return _say("[mock] Ask about today, trails, prices, rental, instructors or rides.")
+        return _say("[mock] Ask about today, trails, prices, rental, instructors or trips.")

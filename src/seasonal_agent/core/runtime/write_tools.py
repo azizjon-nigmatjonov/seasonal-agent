@@ -5,8 +5,8 @@ from __future__ import annotations
 
 from typing import Any
 
-WRITE_TOOLS = {"submit_info", "create_listing", "create_meetup"}
-NEEDS_ACCOUNT = {"create_listing", "create_meetup"}
+WRITE_TOOLS = {"submit_info", "create_listing", "create_trip"}
+NEEDS_ACCOUNT = {"create_listing", "create_trip"}
 
 
 def uzs(amount: int | float) -> str:
@@ -31,10 +31,10 @@ def summarize(tool: str, a: dict[str, Any]) -> list[list[str]]:
         ]
     else:
         rows = [
-            ["kind", a.get("kind", "")],
-            ["title", a.get("title", "")],
             ["starts_at", a.get("starts_at", "")],
-            ["seats", str(a.get("seats", ""))],
-            ["share", uzs(a.get("share_uzs", 0))],
+            ["meeting_point", a.get("meeting_point", "")],
+            ["people", str(a.get("size", 4))],
+            ["free_seats", str(a.get("free_seats", 0)) if a.get("has_car") else ""],
+            ["note", a.get("note", "")],
         ]
     return [r for r in rows if r[1]]
