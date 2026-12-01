@@ -12,7 +12,9 @@ Effort = Literal["low", "medium", "high", "xhigh", "max"]
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=os.environ.get("SEASONAL_ENV_FILE", ROOT / ".env"), extra="ignore"
+        # The second file, when given, wins: a server adds its own tokens to the key in .env.
+        env_file=(ROOT / ".env", os.environ.get("SEASONAL_ENV_FILE", "")),
+        extra="ignore",
     )
 
     env: Literal["development", "production", "test"] = "development"

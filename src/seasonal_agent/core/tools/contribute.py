@@ -62,4 +62,4 @@ async def create_meetup(
     cost. Needs an account."""
     body = {k: v for k, v in locals().items() if v is not None}
     r = await backend().post("/api/meetups", body)
-    return f"Published: /meetups/{r['id']}."
+    return f"Published as ride {r['id']}. It is on the News page: /"

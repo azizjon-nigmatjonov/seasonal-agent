@@ -37,7 +37,7 @@ async def find_instructors(
     limit: Limit = 5,
 ) -> dict:
     """Instructors with their price per hour, years of experience, languages and stars. Phones
-    are on the profile page only: link to /instructors/<id>."""
+    are on the profile page only: link to /learn/instructors/<id>."""
     q = """query($d: String, $l: String, $p: Int, $a: Boolean!, $s: String!, $n: Int!) {
       instructors(discipline: $d, language: $l, maxHourly: $p, available: $a, sort: $s, limit: $n) {
         total items { id name disciplines languages resorts experienceYears hourlyUzs prices
@@ -53,7 +53,7 @@ async def find_instructors(
 @guard
 async def find_meetups(kind: MeetupKind | None = None, resort: str | None = None) -> list:
     """Shared cars to the mountain (`ride`), people to ride with, group lessons, events. Joining
-    is on the meetup's page: link to /meetups/<id>."""
+    is on the News page: link to /."""
     q = """query($k: String, $r: String) { meetups(kind: $k, resort: $r) {
       id host kind title text resort startsAt meetingPoint seats seatsLeft shareUzs } }"""
     return (await backend().graphql(q, k=kind, r=resort))["meetups"]
